@@ -42,7 +42,7 @@ fn main() {
         .expect("Invalid part");
     assert!((part != 2 || day != 12) && (1..=2).contains(&part) && (1..=12).contains(&day),
             "Wrong day/part!");
-    let suffix: String = args.next().map_or(String::new(), |arg| arg);
+    let suffix: String = args.next().unwrap_or_default();
     
     let input_file: String = format!("data/day{day}{suffix}.txt");
     let input: String = std::fs::read_to_string(input_file).unwrap();
