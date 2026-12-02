@@ -10,10 +10,10 @@ Data for each task can be accessed through the site. It should be placed in the 
 
 <!--Performance notes-->
 
-0/24⭐
+2/24⭐
 |            | 火 | 水 | 木 | 金 | 土 | 日 | 月 |
 |:-----------|-------|-------|-------|-------|-------|-------|-------|
-| **Week 1** ||||||||
+| **Week 1** |⭐&nbsp;⭐|||||||
 | **Week 2** ||||||||
 
 <!--Copy paste calendar templates ⭐&nbsp;⭐ ⭐&nbsp;🌟-->
