@@ -1,6 +1,6 @@
 A record of my solutions for 2026 [Advent Of Code](https://adventofcode.com/2026 "AoC").
 
-Notice, that since this year the event consists of only 12 days.
+Notice, that since last year the event consists of only 12 days.
 
 Solutions for each day and task are in separate files. Sumbmited (unoptimized) solutions are placed in `\src\Old\`.
 
