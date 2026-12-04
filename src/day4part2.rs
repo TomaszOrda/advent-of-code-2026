@@ -1,17 +1,17 @@
 const BROKEN_BAR: char = '?';
 
 fn can_be_printed_with_instruction_of_length(damaged_barcode: &str, instruction_length: &usize) -> bool{
-    damaged_barcode.chars()
-                   .enumerate()
-                   .filter(|(_id, color)| color != &BROKEN_BAR)
-                   .all(
-                        |(id, printed_color)|
-                        damaged_barcode[id..].chars().step_by(*instruction_length).all(|color2| color2==BROKEN_BAR || color2==printed_color))
-
+    let instruction = (0..=*instruction_length).map(|id| damaged_barcode[id..].chars().step_by(*instruction_length).find(|color| color!=&BROKEN_BAR).unwrap_or(BROKEN_BAR));
+    instruction.enumerate()
+               .all(
+                |(id, printed_color)|{
+                    damaged_barcode[id..].chars().step_by(*instruction_length).all(|color| color==BROKEN_BAR || color == printed_color)
+                }
+            )
 }
 
 fn smallest_print_instruction(damaged_barcode: &str) -> usize{
-    (1..damaged_barcode.len()+1)
+    (1..=damaged_barcode.len())
         .find(
             |instruction_length: &usize| 
             can_be_printed_with_instruction_of_length(damaged_barcode, instruction_length) )
