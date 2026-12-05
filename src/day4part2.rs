@@ -1,6 +1,6 @@
 const BROKEN_BAR: char = '?';
 
-fn can_be_printed_with_instruction_of_length(damaged_barcode: &Vec<char>, instruction_length: &usize) -> bool{
+fn can_be_printed_with_instruction_of_length(damaged_barcode: &[char], instruction_length: &usize) -> bool{
     let instruction = (0..=*instruction_length).map(|id| damaged_barcode[id..].iter().step_by(*instruction_length).find(|&&color| color!=BROKEN_BAR).unwrap_or(&BROKEN_BAR));
     instruction.enumerate()
                .all(
@@ -10,7 +10,7 @@ fn can_be_printed_with_instruction_of_length(damaged_barcode: &Vec<char>, instru
             )
 }
 
-fn smallest_print_instruction(damaged_barcode: &Vec<char>) -> usize{
+fn smallest_print_instruction(damaged_barcode: &[char]) -> usize{
     (1..=damaged_barcode.len())
         .find(
             |instruction_length: &usize| 

@@ -7,7 +7,6 @@ fn can_be_printed_with_instruction_of_length(damaged_barcode: &str, instruction_
                    .all(
                         |(id, printed_color)|
                         damaged_barcode[id..].chars().step_by(*instruction_length).all(|color2| color2==BROKEN_BAR || color2==printed_color))
-
 }
 
 fn smallest_print_instruction(damaged_barcode: &str) -> usize{
