@@ -8,6 +8,8 @@ To run the solution, run the whole project `cargo run x y` setting `x` as day an
 
 Data for each task can be accessed through the site. It should be placed in the data folder with name `dayx.txt`, where `x` is the day number. Additional test data should have the same name, but with an additional suffix, for example `dayxtest.txt`.
 
+During the build, data and source files are going to be created by the `build.rs` script if missing. If `cargo` errors about missing solution file dependency you need to rebuild manually — that is, either create the file by hand, change any of the unignored source files, or run `cargo clean -p` — and then build again.
+
 <!--Performance notes-->
 
 0/24⭐
