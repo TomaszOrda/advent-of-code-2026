@@ -1,3 +1,6 @@
+use std::fmt::Display;
+use std::fmt;
+
 #[derive(Debug, Clone)]
 pub struct Grid<T> {
     pub map: Vec<Vec<T>>,
@@ -31,5 +34,23 @@ impl<T> Grid<T> {
     pub fn iter_flat(&self)-> impl Iterator<Item = (i32,i32)>{
         (0..self.height).flat_map(|y| 
                                   (0..self.width).map(move |x, | (x,y)))
+    }
+}
+impl<T: Display> fmt::Display for Grid<T>{
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}",
+        self.map
+            .iter()
+            .map(
+                |horizontal_line| 
+                horizontal_line.iter()
+                               .map(
+                                |element| 
+                                element.to_string())
+                               .collect::<String>())
+            .reduce(
+                |acc, line| 
+                format!("{}\n{}", acc, line))
+            .unwrap())
     }
 }
