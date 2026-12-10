@@ -12,11 +12,11 @@ During the build, data and source files are going to be created by the `build.rs
 
 <!--Performance notes-->
 
-17/24⭐
+19/24⭐
 |            | 火 | 水 | 木 | 金 | 土 | 日 | 月 |
 |:-----------|-------|-------|-------|-------|-------|-------|-------|
 | **Week 1** |⭐&nbsp;⭐|⭐&nbsp;⭐|⭐&nbsp;⭐|⭐&nbsp;⭐|⭐&nbsp;⭐|⭐&nbsp;⭐|⭐&nbsp;⭐|
-| **Week 2** |⭐&nbsp;⭐|⭐||||||
+| **Week 2** |⭐&nbsp;⭐|⭐|⭐&nbsp;⭐|||||
 
 <!--Copy paste calendar templates ⭐&nbsp;⭐ ⭐&nbsp;🌟-->
 
