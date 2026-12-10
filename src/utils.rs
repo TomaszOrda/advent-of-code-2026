@@ -35,6 +35,9 @@ impl<T> Grid<T> {
         (0..self.height).flat_map(|y| 
                                   (0..self.width).map(move |x, | (x,y)))
     }
+    pub fn neighbouring_positions(&self, x: i32, y: i32) -> Vec<(i32,i32)>{
+        [(-1,0), (1,0), (0,-1), (0,1)].iter().map(|delta| (x+delta.0, y+delta.1)).filter(|&(x,y)| self.get(x,y).is_some()).collect()
+    }
 }
 impl<T: Display> fmt::Display for Grid<T>{
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
