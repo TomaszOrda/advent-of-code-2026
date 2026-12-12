@@ -10,6 +10,8 @@ Data for each task can be accessed through the site. It should be placed in the 
 
 During the build, data and source files are going to be created by the `build.rs` script if missing. If `cargo` errors about missing solution file dependency you need to rebuild manually — that is, either create the file by hand, change any of the unignored source files, or run `cargo clean -p` — and then build again.
 
+Run can be timed using `--time` or `-t` flag. Do not forget to use optimized release profile. For example `cargo run --release 1 2 -t`.
+
 <!--Performance notes-->
 
 24/24⭐
