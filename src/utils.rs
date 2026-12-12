@@ -1,5 +1,6 @@
 use std::fmt::Display;
 use std::fmt;
+use std::ops::{Index, IndexMut};
 
 #[derive(Debug, Clone)]
 pub struct Grid<T> {
@@ -55,5 +56,16 @@ impl<T: Display> fmt::Display for Grid<T>{
                 |acc, line| 
                 format!("{}\n{}", acc, line))
             .unwrap())
+    }
+}
+impl<T> Index<(i32, i32)> for Grid<T>{
+    type Output = T;
+    fn index(&self, position: (i32, i32)) -> &Self::Output {
+        self.get(position.0, position.1).unwrap()
+    }
+}
+impl<T> IndexMut<(i32, i32)> for Grid<T>{
+    fn index_mut(&mut self, position: (i32, i32)) -> &mut Self::Output {
+        self.get_mut(position.0, position.1).unwrap()
     }
 }
