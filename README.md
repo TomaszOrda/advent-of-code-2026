@@ -22,4 +22,22 @@ Solutions that do not run under a second are the part 2 for days 9, 10 and 11 �
 
 <!--Copy paste calendar templates ⭐&nbsp;⭐ ⭐&nbsp;🌟-->
 
-<!--Estimated time-->
+A rundown of the time invested in each day puzzle (includes coding and coding-adjacent activities). Bar sections represent from the leftmost: first part solution, second part solution, solutions refinement and utilities.
+
+```
+Prep   | ||██████████████████████ 275
+
+Day 1  | ████|█|█ 53
+Day 2  | ██████|█|█ 90
+Day 3  | ███|██|█ 73
+Day 4  | ███|█|██ 65
+Day 5  | ███████|█ 105
+Day 6  | ███████████|███████|█████████████ 398
+Day 7  | ███|█████████████████████████████████ 469
+Day 8  | ██|███████|█ 122
+Day 9  | ██████████|█████████████████████████████████████████████|█████ 767
+Day 10 | █████|████|███ 147
+Day 11 | ███|███████████████|█ 236
+Day 12 | █████████|█ 116
+```
+A total of 48.5 hours.
