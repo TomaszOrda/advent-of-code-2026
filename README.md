@@ -10,7 +10,7 @@ During the build, data and source files are going to be created by the `build.rs
 
 Run can be timed using `--time` or `-t` flag. Do not forget to use optimized release profile. For example `cargo run --release 1 2 -t`.
 
-Solutions that do not run under a second are the part 2 for days 9, 10 and 11. The day 9 occasionally hits an unfavorable path and has to be re-run.
+Solutions that do not run under a second are the part 2 for days 9, 10 and 11 — those take about 10 seconds each.
 
 <!--Performance notes-->
 
