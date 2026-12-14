@@ -14,6 +14,21 @@ pub fn solution(input: &str) -> String {
 //     assert_eq!(solution(&input), "".to_string()) 
 // }
 "#;
+const PRE_COMMIT: &str = r#"#!/bin/sh
+set -e
+
+cd "$(git rev-parse --show-toplevel)" 
+cargo test --quiet
+
+claimed=$(sed -n '/STAR_COUNT_START/{n;s|/.*||;p;}' README.md | tr -d '\r')
+drawn=$(sed -n '/CALENDAR_START/,/CALENDAR_END/p' README.md \
+        | LC_ALL=C.UTF-8 grep -o '[⭐🌟]' | wc -l | tr -d ' ')
+
+if [ "$claimed" -ne "$drawn" ]; then
+    echo "Star count in README mismatched: $claimed != $drawn" >&2
+    exit 1
+fi
+"#;
 fn get_data_path(day:u32) -> String{
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     root.join(format!("data/day{day}.txt")).to_string_lossy().to_string()
@@ -58,7 +73,13 @@ fn create_missing_solutions_placeholders(){
             );
 }
 
+fn create_missing_pre_commit(){
+    create_dir_if_doesnt_exists(".git\\hooks");
+    create_file_if_missing(&".git\\hooks\\pre-commit".to_string(), PRE_COMMIT).unwrap();
+}
+
 fn main() {
     create_missing_data_placeholders();
     create_missing_solutions_placeholders();
+    create_missing_pre_commit();
 }
