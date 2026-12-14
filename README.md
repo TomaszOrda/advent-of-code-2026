@@ -12,7 +12,7 @@ Also, if there is no pre-commit scrip, a default one is created — it runs `car
 
 Run can be timed using `--time` or `-t` flag. Do not forget to use optimized release profile. For example `cargo run --release 1 2 -t`.
 
-Solutions that do not run under a second are the part 2 for days 9, 10 and 11 — those take about 10 seconds each.
+Solutions that do not run under a second are the part 2 for days 10 and 11 — those take about 10 seconds each.
 
 <!--Performance notes-->
 <!--STAR_COUNT_START-->
@@ -30,19 +30,18 @@ Solutions that do not run under a second are the part 2 for days 9, 10 and 11 �
 A rundown of the time invested in each day puzzle (includes coding and coding-adjacent activities). Bar sections represent from the leftmost: first part solution, second part solution, solutions refinement and utilities.
 
 ```
-Prep   | ||██████████████████████ 275
-
-Day 1  | ████|█|█ 53
-Day 2  | ██████|█|█ 90
+Prep   | ||████████████████████ 275
+Day 1  | ███|█|█ 53
+Day 2  | █████|█|█ 90
 Day 3  | ███|██|█ 73
 Day 4  | ███|█|██ 65
 Day 5  | ███████|█ 105
-Day 6  | ███████████|███████|█████████████ 398
-Day 7  | ███|█████████████████████████████████ 469
+Day 6  | ███████████|██████|█████████████ 398
+Day 7  | ███|███████████████████████████████ 469
 Day 8  | ██|███████|█ 122
-Day 9  | ██████████|█████████████████████████████████████████████|█████ 767
-Day 10 | █████|████|███ 147
-Day 11 | ███|███████████████|█ 236
-Day 12 | █████████|█ 116
+Day 9  | █████████|███████████████████████████████████████████|████████ 815
+Day 10 | ████|████|███ 147
+Day 11 | ███|██████████████|█ 236
+Day 12 | ████████|█ 116
 ```
-A total of 48.5 hours.
+A total of 49.3 hours.

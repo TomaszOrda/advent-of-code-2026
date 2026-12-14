@@ -26,7 +26,7 @@ impl Direction{
     }
 }
 
-#[derive(PartialEq, Hash, Eq, Clone,Debug)]
+#[derive(PartialEq, Hash, Eq, Clone,Debug,Copy)]
 enum Trace{
     Vertical,
     Horizontal,
@@ -112,17 +112,18 @@ impl Mainboard{
             number_of_broken_traces: grid.iter_flat().filter(|pos| grid.get(pos.0, pos.1).unwrap() == &Trace::Broken).count()
         }
     }
-    pub fn repair_as_much_as_certain(&mut self, only_traces_to_fill:bool)-> HashSet<Coordinate>{
+    pub fn repair_as_much_as_certain(&mut self, only_traces_to_fill:bool, root_trace: Option<&Coordinate>)-> HashSet<Coordinate>{
         let mut inserted: HashSet<Coordinate> = HashSet::new();
-        let mut repair_next_stack: VecDeque<(i32, i32)> = if only_traces_to_fill {self.traces_to_fill.iter().map(|&(x,y)| (x,y)).collect()} else {self.grid.iter_flat().collect()};
+        let mut repair_next_stack: VecDeque<(i32, i32)> = if root_trace.is_some() {VecDeque::from_iter(self.grid.neighbouring_positions(root_trace.copied().unwrap().0, root_trace.copied().unwrap().1))} else {if only_traces_to_fill {self.traces_to_fill.iter().copied().collect()} else {self.grid.iter_flat().collect()}};
         while let Some(pos) = repair_next_stack.pop_front(){
             if !self.is_empty_trace(pos.0, pos.1){
                 continue
             }
-            if self.traces_to_place(pos.0, pos.1).len() != 1{
+            let traces_to_place = self.traces_to_place(pos.0, pos.1);
+            if traces_to_place.len() != 1{
                 continue;
             }
-            *self.grid.get_mut(pos.0, pos.1).unwrap() = self.traces_to_place(pos.0, pos.1).first().unwrap().clone();
+            *self.grid.get_mut(pos.0, pos.1).unwrap() = *traces_to_place.first().unwrap();
             inserted.insert(pos);
             for delta in [(1,0), (-1,0), (0,1), (0,-1)]{
                 let new_pos = (pos.0 +delta.0, pos.1 + delta.1);
@@ -137,20 +138,23 @@ impl Mainboard{
         self.grid.iter_flat().filter(|&pos| self.grid[pos] != Trace::Empty && self.grid[pos] != Trace::Broken).next().unwrap()
     }
     pub fn repair_a_few_more(&mut self){
+        let mut repeat = false;
         let mut repair_next_stack: Vec<(i32, i32)> = self.traces_to_fill.iter().map(|&(x,y)| (x,y)).collect();
         while let Some(pos) = repair_next_stack.pop(){
-            let actual_traces_to_place = self.traces_to_place(pos.0, pos.1).iter().filter_map(|trace| self.try_placing(pos, trace.clone())).collect::<Vec<Trace>>();
+            let actual_traces_to_place = self.traces_to_place(pos.0, pos.1).iter().filter_map(|trace| self.try_placing(pos, *trace)).take(2).collect::<Vec<Trace>>();
             if actual_traces_to_place.len()==1{
-                *self.grid.get_mut(pos.0, pos.1).unwrap() = actual_traces_to_place[0].clone();
-                self.repair_as_much_as_certain(true);
-                // self.sort_traces_to_fill();
-                return self.repair_a_few_more()
+                *self.grid.get_mut(pos.0, pos.1).unwrap() = actual_traces_to_place[0];
+                self.repair_as_much_as_certain(true, Some(&pos));
+                repeat = true;
             }
+        }
+        if repeat{
+            self.repair_a_few_more()
         }
     }
     fn try_placing(&mut self, pos:Coordinate, trace:Trace)->Option<Trace>{
-        *self.grid.get_mut(pos.0, pos.1).unwrap() = trace.clone();
-        let mut inserted_traces = self.repair_as_much_as_certain(true);
+        *self.grid.get_mut(pos.0, pos.1).unwrap() = trace;
+        let mut inserted_traces = self.repair_as_much_as_certain(true, Some(&pos));
         inserted_traces.insert(pos);
         if self.has_short_circuit(&inserted_traces){
             for &filled_pos in &inserted_traces{
@@ -165,12 +169,10 @@ impl Mainboard{
     }
 
     fn sort_traces_to_fill(&mut self){
-        let mut traces_to_fill: Vec<(i32, i32)> = self.grid.iter_flat().filter(|pos| self.grid.get(pos.0, pos.1).unwrap() == &Trace::Empty).collect();
-        traces_to_fill.sort_by_key(|a| self.get_neighbouring_empty_traces_transitive(*a).len());
-        self.traces_to_fill = traces_to_fill;
+        self.traces_to_fill = self.traces_to_fill.iter().filter(|pos| self.grid.get(pos.0, pos.1).unwrap() == &Trace::Empty).copied().collect();
     }
 
-    fn get_neighbouring_empty_traces_transitive(&self, initial_empty_position:(i32, i32))->HashSet<(i32, i32)>{
+    fn _get_neighbouring_empty_traces_transitive(&self, initial_empty_position:(i32, i32))->HashSet<(i32, i32)>{
         let mut stack: VecDeque<(i32, i32)> = vec![initial_empty_position].into();
         let mut result: HashSet<(i32, i32)> = HashSet::new();
         while let Some(pos) = stack.pop_front(){
@@ -186,7 +188,7 @@ impl Mainboard{
     }
 
     fn is_one_circuit(&self)-> bool{
-        self.circuit_length(self.get_initial_trace()).unwrap_or(0) == self.grid.width as usize*self.grid.height as usize - self.number_of_broken_traces
+        self.circuit_length(self.get_initial_trace()).unwrap_or(0) == self.number_of_traces_in_finished_schematic()
     }
     fn _can_be_one_circuit(&self)-> bool{
         let mut visited: HashSet<Coordinate> = HashSet::new();
@@ -203,7 +205,7 @@ impl Mainboard{
             }
         }
 
-        visited.len() == self.grid.width as usize*self.grid.height as usize - self.number_of_broken_traces
+        visited.len() == self.number_of_traces_in_finished_schematic()
     }
     fn get_well_connected_traces(&self, pos:Coordinate)->Vec<Coordinate>{
         self.grid.get(pos.0, pos.1).unwrap().connected_directions().unwrap().iter().map(Direction::to_delta).map(|delta| (pos.0+delta.0, pos.1+delta.1))
@@ -217,7 +219,7 @@ impl Mainboard{
             if visited.len()>3 && self.get_well_connected_traces(current_node).iter().find(|pos| pos == &&starting_node).is_some(){
                 return Some(visited.len())
             }
-            let neighbour = self.get_well_connected_traces(current_node).iter().cloned().find(|pos| !visited.contains(pos));
+            let neighbour = self.get_well_connected_traces(current_node).iter().copied().find(|pos| !visited.contains(pos));
             if let Some(neighbour) = neighbour {
                 current_node = neighbour;
             }else{
@@ -225,6 +227,9 @@ impl Mainboard{
             }
         }
         None
+    }
+    fn number_of_traces_in_finished_schematic(&self)->usize{
+        return self.grid.width as usize*self.grid.height as usize - self.number_of_broken_traces
     }
     fn has_short_circuit(&self, starting_nodes: &HashSet<(i32,i32)>)-> bool{
         let mut visited: HashSet<(i32, i32)> = HashSet::<(i32, i32)>::new();
@@ -238,7 +243,7 @@ impl Mainboard{
                 visited.insert(current_node);
                 let neighbours = self.get_well_connected_traces(current_node);
                 if  current_node != starting_node && previous_node != Some(starting_node) && neighbours.contains(&starting_node){
-                    return self.grid.width as usize*self.grid.height as usize - self.number_of_broken_traces != visited.len()
+                    return self.number_of_traces_in_finished_schematic() != visited.len()
                 }
                 
                 let neighbour = 
@@ -268,9 +273,6 @@ impl Mainboard{
                            .copied()
     }
 
-    pub fn is_possible(&self)->bool{
-        self.traces_to_fill.iter().all(|pos| self.grid.get(pos.0,pos.1).unwrap() != &Trace::Empty || !self.traces_to_place(pos.0, pos.1).is_empty())
-    }
     pub fn get_closed_circuit_print_time(&mut self)->u64{
         let start: Instant = Instant::now();
         let mut timeout: Duration = Duration::from_micros(10);
@@ -292,7 +294,7 @@ impl Mainboard{
                 }
             }
             let pos: (i32, i32) = pos.unwrap();
-            let next_trace_shape = self.traces_to_place(pos.0, pos.1).get(next_trace_id).cloned();
+            let next_trace_shape = self.traces_to_place(pos.0, pos.1).get(next_trace_id).copied();
             if next_trace_shape.is_none(){
                 let previous_fill: CircuitFillState = fill_stack.pop().unwrap();
                 next_trace_id = previous_fill.inserted_trace_id+1;
@@ -302,9 +304,9 @@ impl Mainboard{
                 continue;
             }
             *self.grid.get_mut(pos.0, pos.1).unwrap() = next_trace_shape.unwrap();
-            let mut inserted_traces = self.repair_as_much_as_certain(true);
+            let mut inserted_traces = self.repair_as_much_as_certain(true, Some(&pos));
             inserted_traces.insert(pos);
-            if !self.is_possible() || self.has_short_circuit(&inserted_traces){
+            if self.has_short_circuit(&inserted_traces){
                 for &filled_pos in &inserted_traces{
                     *self.grid.get_mut(filled_pos.0, filled_pos.1).unwrap() = Trace::Empty;
                 }
@@ -334,7 +336,7 @@ impl Mainboard{
             return Vec::new()
         }
         if self.must_place_trace(x, y).is_some(){
-            return self.must_place_trace(x, y).iter().cloned().collect()
+            return self.must_place_trace(x, y).iter().copied().collect()
         }
         let mut traces_that_cannot_be_placed: HashSet<Trace> = HashSet::new();
         if [Trace::Broken, Trace::Horizontal, Trace::UpLeft, Trace::UpRight].contains(self.grid.get(x, y-1).unwrap_or(&Trace::Broken)){
@@ -357,7 +359,7 @@ impl Mainboard{
             traces_that_cannot_be_placed.insert(Trace::DownRight);
             traces_that_cannot_be_placed.insert(Trace::UpRight);
         }
-        [Trace::Vertical, Trace::Horizontal, Trace::DownLeft, Trace::DownRight, Trace::UpLeft, Trace::UpRight].iter().filter(|trace| !traces_that_cannot_be_placed.contains(trace)).cloned().collect()
+        [Trace::Vertical, Trace::Horizontal, Trace::DownLeft, Trace::DownRight, Trace::UpLeft, Trace::UpRight].iter().filter(|trace| !traces_that_cannot_be_placed.contains(trace)).copied().collect()
     }
 
     fn must_place_trace(&self, x:i32, y:i32) -> Option<Trace>{
@@ -402,12 +404,9 @@ impl Mainboard{
 
 pub fn solution(input: &str) -> String { 
     let mut mainboard = Mainboard::new(input);
-    mainboard.repair_as_much_as_certain(false);
+    mainboard.repair_as_much_as_certain(false, None);
     mainboard.sort_traces_to_fill();
     mainboard.repair_a_few_more();
-    mainboard.repair_a_few_more();
-    mainboard.repair_a_few_more();
-    mainboard.sort_traces_to_fill();
     format!("{}",mainboard.get_closed_circuit_print_time()) 
 } 
  
