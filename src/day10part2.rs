@@ -1,4 +1,4 @@
-use std::{cmp::Ordering, collections::{BinaryHeap, HashMap}};
+use std::{cmp::Ordering, collections::{BinaryHeap, HashMap, HashSet, VecDeque}};
 
 use crate::utils::Grid;
 
@@ -35,15 +35,18 @@ struct RobotsState<'a>{
     positions: Vec<Coordinate>,
     steps_taken: u64
 }
-impl RobotsState<'_> {
-    fn min_distance_from_start(&self)-> u64{
+impl<'a> RobotsState<'a> {
+    fn _min_distance_from_start(&self)-> u64{
         self.positions.iter().enumerate().map(|(id, pos)| (pos.0 - self.robot_region.robots[id].0 + pos.1 - self.robot_region.robots[id].1) as u64).min().unwrap()
     }
     fn _max_shortest_path_to_shelter(&self)-> u64{
         self.positions.iter().map(|pos| self.robot_region.shortest_path_to_shelter(*pos)).min().unwrap()
     }
+    fn max_distance_to_shelter(&self)-> u64{
+        self.positions.iter().map(|pos| self.robot_region.distances_to_shelter[*pos]).max().unwrap()
+    }
     fn expected_cost(&self)->i32{
-        self.steps_taken as i32 - self.min_distance_from_start() as i32
+        self.steps_taken as i32 + self.max_distance_to_shelter() as i32
     }
 }
 impl Ord for RobotsState<'_>{
@@ -63,15 +66,38 @@ impl Eq for RobotsState<'_> {}
 
 struct RobotRegion{
     grid:Grid<char>,
-    robots:Vec<Coordinate>
+    robots:Vec<Coordinate>,
+    distances_to_shelter:Grid<u64>
 }
 impl RobotRegion{
     pub fn new(map: &[String])->Self{
         let grid: Grid<char> = Grid::new(map.iter().map(|line| line.chars().collect::<Vec<char>>()).collect());
         Self{
+            distances_to_shelter: Self::get_distances_to_shelter(map, &grid),
             robots: grid.iter_flat().filter(|&(x,y)| grid.get(x,y).unwrap() == &ROBOT ).collect(),
-            grid
+            grid,
         }
+    }
+    fn get_distances_to_shelter(map: &[String], grid: &Grid<char>) -> Grid<u64>{
+        let mut distances_to_shelter: Grid<u64> = Grid::new(map.iter().map(|line| line.chars().map(|_| u64::MAX).collect::<Vec<u64>>()).collect());
+        let shelters:Vec<(i32, i32)> = grid.iter_flat().filter(|&(x,y)| grid.get(x,y).unwrap() == &SHELTER ).collect();
+        let mut stack: VecDeque<((i32, i32), u64)> = shelters.iter().map(|pos| (*pos, 0)).collect();
+        let mut visited: HashSet<Coordinate> = HashSet::new();
+        while let Some((pos, distance)) = stack.pop_front(){
+            if grid.get(pos.0, pos.1).unwrap() == &CRYSTAL{
+                continue;
+            }
+            if visited.contains(&pos){
+                continue
+            }
+            distances_to_shelter[pos] = distance;
+            visited.insert(pos);
+            let new_distance = distance + 1;
+            for neighbour in grid.neighbouring_positions(pos.0, pos.1){
+                stack.push_back((neighbour, new_distance));
+            }
+        };
+        distances_to_shelter
     }
 
     pub fn shortest_instructions_to_shelter_broadcasted(&self)->u64{
@@ -98,7 +124,11 @@ impl RobotRegion{
             }
             visited.insert(state.positions.clone(), state.steps_taken);
             for delta in Direction::all_directions().iter().map(Direction::to_delta){
-                priority_queue.push(self.advance_robots(delta, &state));
+                let new_state = self.advance_robots(delta, &state);
+                if visited.get(&new_state.positions).unwrap_or(&u64::MAX) <= &new_state.steps_taken{
+                    continue;
+                }
+                priority_queue.push(new_state);
             }
         }
         panic!();
@@ -112,25 +142,7 @@ impl RobotRegion{
     }
 
     fn shortest_path_to_shelter(&self, start:Coordinate) -> u64{
-        let mut stack: Vec<((i32, i32), u64)> = vec![(start,0)];
-        let mut visited: HashMap<Coordinate, u64> = HashMap::new();
-        while let Some((pos, distance)) = stack.pop(){
-            if visited.get(&pos).unwrap_or(&u64::MAX) <= &distance{
-                continue
-            }
-            if self.grid.get(pos.0, pos.1).unwrap() == &SHELTER{
-                return distance
-            }
-            if self.grid.get(pos.0, pos.1).unwrap() == &CRYSTAL{
-                continue;
-            }
-            let new_distance = distance + 1;
-            visited.insert(pos, new_distance);
-            for neighbour in self.grid.neighbouring_positions(pos.0, pos.1){
-                stack.push((neighbour, new_distance));
-            }
-        }
-        panic!();
+        return self.distances_to_shelter[start];
     }
 
 }
