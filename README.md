@@ -12,7 +12,7 @@ Also, if there is no pre-commit scrip, a default one is created — it runs `car
 
 Run can be timed using `--time` or `-t` flag. Do not forget to use optimized release profile. For example `cargo run --release 1 2 -t`.
 
-Only day 11 part 2 has above 1 second run-time — it takes about 10 seconds.
+All solutions but day 11 part 2 run in under a second. For day 6 and 10 I did get some semi-obvious hints on how to improve these solutions. To improve day 11 I would need to rewrite my solution to something idiomatic, which would not be mine solution at all, thus I left it as is with some minor optimizations — and it runs on my machine in under 9 seconds.
 
 <!--Performance notes-->
 <!--STAR_COUNT_START-->
@@ -41,7 +41,7 @@ Day 7  | ███|████████████████████�
 Day 8  | ██|███████|█ 122
 Day 9  | █████████|███████████████████████████████████████████|████████ 815
 Day 10 | ████|████|███████ 198
-Day 11 | ███|██████████████|█ 236
+Day 11 | ███|██████████████|████ 286
 Day 12 | ████████|█ 116
 ```
-A total of 50.2 hours.
+A total of 51 hours.

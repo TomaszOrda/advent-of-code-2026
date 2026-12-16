@@ -72,10 +72,10 @@ impl Operation{
         }
     }
     fn add_clamped_overflow(a:i64, b:i64)->i64{
-        (a as i128 + b as i128).clamp(i64::MIN as i128, i64::MAX as i128) as i64
+        a.saturating_add(b)
     }
     fn sub_clamped_overflow(a:i64, b:i64)->i64{
-        (a as i128 - b as i128).clamp(i64::MIN as i128, i64::MAX as i128) as i64
+        a.saturating_sub(b)
     }
     pub fn new(line: &str)->Self{
         let words = line.split_whitespace().collect::<Vec<&str>>();
@@ -102,7 +102,48 @@ impl Range{
     pub fn empty()->Self{
         Range { start_inclusive: 1, end_exclusive: 1 }
     }
+    pub fn _overlaps(&self, other:&Self) -> bool{
+        self.start_inclusive <= other.start_inclusive && other.start_inclusive < self.end_exclusive ||
+        self.start_inclusive < other.end_exclusive && other.end_exclusive <= self.end_exclusive ||
+        other.start_inclusive <= self.start_inclusive && self.start_inclusive < other.end_exclusive
+    }
+    pub fn _join_overlapping(&self, other:&Self)->Range{
+        if !self._overlaps(other){
+            panic!();
+        }
+        Range { start_inclusive: self.start_inclusive.min(other.start_inclusive), end_exclusive: self.end_exclusive.max(other.end_exclusive) }
+    }
+
+    fn _consolidate_ranges(ranges: &[Range]) -> Vec<Range>{
+        let mut i = 0;
+        let mut j = 1;
+        let mut result = ranges.to_vec();
+        result.sort_by_key(|range| range.start_inclusive);
+        while i < ranges.len() && j < ranges.len(){
+            if j<= i{
+                j = i+1;
+                continue
+            }
+            if result[i].is_empty() || result[i].end_exclusive <= result[j].start_inclusive{
+                i+=1;
+                continue;
+            }
+            if result[j].is_empty(){
+                j+=1;
+                continue;
+            }
+            if result[i]._overlaps(&result[j]){
+                result[i] = result[i]._join_overlapping(&result[j]);
+                result[j] = Range::empty();
+                j+=1;
+            }
+        }
+        result.iter().filter(|range| !range.is_empty()).copied().collect()
+    }
 }
+
+
+
 #[derive(Clone, Copy)]
 struct Instruction{
     operation: Operation,
