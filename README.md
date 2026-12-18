@@ -30,18 +30,18 @@ All solutions but day 11 part 2 run in under a second. For day 6 and 10 I did ge
 A rundown of the time invested in each day puzzle (includes coding and coding-adjacent activities). Bar sections represent from the leftmost: first part solution, second part solution, solutions refinement and utilities.
 
 ```
-Prep   | ████████████████████ 275
-Day 1  | ███|█|█ 53
-Day 2  | █████|█|█ 90
-Day 3  | ███|██|█ 73
-Day 4  | ███|█|██ 65
-Day 5  | ███████|█ 105
-Day 6  | ███████████|██████|█████████████ 398
-Day 7  | ███|███████████████████████████████ 469
-Day 8  | ██|███████|█ 122
-Day 9  | █████████|███████████████████████████████████████████|████████ 815
-Day 10 | ████|████|███████ 198
-Day 11 | ███|██████████████|████ 286
-Day 12 | ████████|█ 116
+Day  0 | ||██████████████████████ 281
+Day  1 | ████|| 53
+Day  2 | ██████|█| 90
+Day  3 | ███|██|█ 73
+Day  4 | ███||██ 65
+Day  5 | ███████|█| 105
+Day  6 | ███████████|███████|██████████████ 398
+Day  7 | ███|██████████████████████████████████| 469
+Day  8 | ██|████████| 122
+Day  9 | ██████████|██████████████████████████████████████████████|█████████ 815
+Day 10 | █████|████|███████ 198
+Day 11 | ███|████████████████|████ 286
+Day 12 | █████████|| 116
 ```
 A total of 51 hours.
